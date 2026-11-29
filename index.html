@@ -221,8 +221,9 @@
     const mobile = L.Browser.mobile;
     map = L.map('map', { zoomControl: false, dragging: !mobile, tap: false, preferCanvas: true, minZoom: 2, worldCopyJump: true });
     map.attributionControl.setPrefix(false);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd', maxZoom: 18, attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+    // Esri Light Gray Canvas: pale, label-free, and needs no API key
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 16, attribution: 'Tiles &copy; Esri'
     }).addTo(map);
     L.control.zoom({ position: 'topright' }).addTo(map);
     if (mobile) {
