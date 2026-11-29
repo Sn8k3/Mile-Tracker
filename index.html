@@ -5,121 +5,115 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Photo Miles">
+<meta name="theme-color" content="#ffffff">
 <title>Photo Miles</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
   :root {
-    --bg: #eef2f5;
-    --surface: #ffffff;
+    --bg: #ffffff;
     --ink: #14232e;
-    --muted: #5d6f7c;
-    --line: #d3dce3;
+    --muted: #6b7b86;
+    --line: #e6ebef;
     --accent: #0b7a75;
-    --accent-ink: #ffffff;
-    --warn: #8a5a00;
-    --warn-bg: #fff4d9;
     color-scheme: light;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0f1a22;
-      --surface: #16252f;
-      --ink: #e6eef3;
-      --muted: #94a7b4;
-      --line: #27394557;
-      --accent: #3fc1b9;
-      --accent-ink: #062321;
-      --warn: #f1c46b;
-      --warn-bg: #2d2410;
-      color-scheme: dark;
-    }
-  }
   * { box-sizing: border-box; }
-  html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  html { background: var(--bg); padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     line-height: 1.5; -webkit-text-size-adjust: 100%;
   }
-  main { max-width: 640px; margin: 0 auto; padding: 28px 20px 56px; }
-  h1 { font-size: 1.5rem; margin: 0 0 4px; letter-spacing: -0.01em; }
-  .sub { color: var(--muted); margin: 0 0 24px; max-width: 60ch; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
-  .tip { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 12px 14px; font-size: 0.92rem; margin-bottom: 16px; }
-  .tip strong { font-weight: 600; }
-  label.pick {
-    display: block; text-align: center; padding: 22px 16px; border: 2px dashed var(--accent);
-    border-radius: 12px; color: var(--accent); font-weight: 600; cursor: pointer;
-  }
-  label.pick:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
-  input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
-  .field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 120px; }
-  .field span { font-size: 0.85rem; color: var(--muted); }
-  select, input[type=number] {
-    font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
-    border-radius: 8px; padding: 9px 10px; width: 100%;
-  }
-  select:focus-visible, input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: 12px; }
-  .status { color: var(--muted); font-size: 0.9rem; margin: 10px 0 0; }
-  .total { font-size: clamp(3rem, 16vw, 5rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .unit { font-size: 1.1rem; color: var(--muted); font-weight: 500; margin-left: 6px; letter-spacing: 0; }
-  .facts { color: var(--muted); font-size: 0.92rem; margin-top: 10px; }
-  .bars { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-  .bars li { display: grid; grid-template-columns: 38px 1fr 76px; align-items: center; gap: 10px; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
-  .bar { height: 10px; background: var(--bg); border-radius: 5px; overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
-  .bars b { text-align: right; font-weight: 500; }
-  button {
-    font: inherit; font-weight: 600; background: var(--accent); color: var(--accent-ink);
-    border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer; margin-top: 14px;
-  }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 20px 56px; }
+  h1 { font-size: 1.1rem; font-weight: 600; margin: 0 0 20px; letter-spacing: -0.01em; }
+
+  /* result headline */
+  .headline { margin-bottom: 18px; }
+  .total { font-size: clamp(3.2rem, 17vw, 5.2rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .unit { font-size: 1.05rem; color: var(--muted); font-weight: 400; margin-left: 6px; letter-spacing: 0; }
+  .facts { color: var(--muted); font-size: 0.92rem; margin: 8px 0 0; }
+
+  /* map */
   .map {
-    height: clamp(300px, 72vw, 420px); margin-top: 16px; border-radius: 12px;
-    overflow: hidden; border: 1px solid var(--line); background: #fff; isolation: isolate;
+    height: clamp(320px, 56vh, 520px); border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--line); background: #fff; isolation: isolate;
   }
   .leaflet-container { background: #fff; font-family: inherit; -webkit-tap-highlight-color: transparent; }
-  .leaflet-touch .leaflet-bar {
-    border: 1px solid #d3dce3; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(20,35,46,.12);
-  }
-  .leaflet-touch .leaflet-bar a { width: 38px; height: 38px; line-height: 38px; background: #fff; color: #14232e; font-size: 20px; }
-  .leaflet-control-attribution { font-size: 10px; background: rgba(255,255,255,.85) !important; color: #5d6f7c; }
-  .leaflet-control-attribution a { color: #5d6f7c; }
+  .leaflet-touch .leaflet-bar { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: none; }
+  .leaflet-touch .leaflet-bar a { width: 38px; height: 38px; line-height: 38px; background: #fff; color: var(--ink); font-size: 20px; }
+  .leaflet-control-attribution { font-size: 10px; background: rgba(255,255,255,.85) !important; color: var(--muted); }
+  .leaflet-control-attribution a { color: var(--muted); }
   .pan-btn {
-    margin: 0; padding: 0 14px; height: 38px; background: #fff; color: #14232e;
-    border: 1px solid #d3dce3; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
-    box-shadow: 0 1px 4px rgba(20,35,46,.12);
+    margin: 0; padding: 0 14px; height: 38px; background: #fff; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 0.9rem; font-weight: 500;
   }
-  .pan-btn.on { background: #0b7a75; color: #fff; border-color: #0b7a75; }
+  .pan-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* picker */
+  .picker { margin-top: 18px; }
+  label.pick {
+    display: block; text-align: center; padding: 15px 16px; border-radius: 12px;
+    background: var(--accent); color: #fff; font-weight: 600; cursor: pointer;
+  }
+  label.pick:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+  input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  progress { width: 100%; height: 4px; accent-color: var(--accent); margin-top: 12px; }
+  .status { color: var(--muted); font-size: 0.9rem; margin: 10px 0 0; }
+  .tip { color: var(--muted); font-size: 0.88rem; margin: 6px 0 0; }
+  .tip b { color: var(--ink); font-weight: 500; }
+
+  /* settings + months */
+  .section { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 20px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 110px; }
+  .field span { font-size: 0.82rem; color: var(--muted); }
+  select, input[type=number] {
+    font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px; width: 100%; -webkit-appearance: none; appearance: none;
+  }
+  select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 30px; }
+  select:focus-visible, input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .bars { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .bars li { display: grid; grid-template-columns: 36px 1fr 70px; align-items: center; gap: 10px; font-size: 0.88rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .bars b { text-align: right; font-weight: 500; color: var(--ink); }
+  .copy {
+    font: inherit; font-weight: 500; background: #fff; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; cursor: pointer; margin-top: 18px;
+  }
   .hidden { display: none; }
-  footer { color: var(--muted); font-size: 0.85rem; }
+  footer { color: var(--muted); font-size: 0.82rem; margin-top: 32px; }
 </style>
 </head>
 <body>
 <main>
   <h1>Photo Miles</h1>
-  <p class="sub">Pick your photos and this adds up the distance between where each one was taken. Everything runs on your device. Nothing is uploaded.</p>
 
-  <div class="tip">
-    <strong>On iPhone:</strong> in the photo picker, tap <strong>Options</strong> and turn on <strong>Location</strong>. If you skip this, iOS removes the GPS data and the page will find 0 located photos.
+  <div class="headline hidden" id="headline">
+    <div><span class="total" id="total">0</span><span class="unit" id="unitLabel">miles</span></div>
+    <p class="facts" id="facts"></p>
   </div>
 
-  <div class="card">
-    <label class="pick" id="pickLabel">
+  <div id="map" class="map" role="img" aria-label="Map of your photo locations and the trips between them"></div>
+
+  <div class="picker">
+    <label class="pick">
       Choose photos
       <input type="file" id="files" accept="image/*" multiple>
     </label>
     <progress id="prog" class="hidden" value="0" max="1"></progress>
-    <p class="status" id="status">Tip: a year of photos can be slow. Pick one batch at a time, or select everything and wait.</p>
+    <p class="status" id="status">Your photos stay on this device.</p>
+    <p class="tip">On iPhone, tap <b>Options</b> in the picker and turn on <b>Location</b>, or iOS removes the GPS data.</p>
   </div>
 
-  <div class="card hidden" id="settings">
+  <div class="section hidden" id="settings">
     <div class="row">
       <label class="field"><span>Year</span><select id="year"></select></label>
       <label class="field"><span>Ignore hops under</span><input type="number" id="minHop" value="0.5" min="0" step="0.1"></label>
@@ -129,30 +123,34 @@
     </div>
   </div>
 
-  <div class="card hidden" id="result">
-    <div><span class="total" id="total">0</span><span class="unit" id="unitLabel">miles</span></div>
-    <p class="facts" id="facts"></p>
-    <div id="map" class="map" role="img" aria-label="Map of your photo locations and the trips between them"></div>
+  <div class="section hidden" id="months">
     <ul class="bars" id="bars"></ul>
-    <button id="copy" type="button">Copy summary</button>
+    <button class="copy" id="copy" type="button">Copy summary</button>
   </div>
 
-  <footer>This measures straight lines between photo locations, not the roads or flights between them. Treat it as an estimate.</footer>
+  <footer>Distances are straight lines between photo locations, not the roads or flights between them.</footer>
 </main>
 
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const TEAL = '#0b7a75';
   let points = [];   // { t: ms, lat, lon }
   let stats = { total: 0, located: 0, noGps: 0, noDate: 0, failed: 0 };
+  let summary = '';
+
+  function showResults(on) {
+    ['headline', 'settings', 'months'].forEach(id => $(id).classList.toggle('hidden', !on));
+    if (map) map.invalidateSize();
+  }
 
   function haversineMiles(a, b) {
     const R = 3958.8, rad = Math.PI / 180;
     const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
     const h = Math.sin(dLat / 2) ** 2 +
       Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(h));
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
   }
 
   async function readPhoto(file) {
@@ -175,7 +173,7 @@
     stats = { total: files.length, located: 0, noGps: 0, noDate: 0, failed: 0 };
     $('prog').classList.remove('hidden');
     $('prog').max = files.length; $('prog').value = 0;
-    $('settings').classList.add('hidden'); $('result').classList.add('hidden');
+    showResults(false);
 
     let next = 0, done = 0;
     async function worker() {
@@ -202,7 +200,7 @@
     $('status').textContent = `Read ${files.length} photos, ${stats.located} with a location and date.`;
     points.sort((a, b) => a.t - b.t);
     buildYearOptions();
-    $('settings').classList.remove('hidden');
+    showResults(true);
     render();
   }
 
@@ -216,7 +214,6 @@
   }
 
   // ---- Map ----
-  const TEAL = '#0b7a75';
   let map, layer, fitKey = '';
 
   function ensureMap() {
@@ -247,6 +244,7 @@
       new PanToggle({ position: 'topleft' }).addTo(map);
     }
     layer = L.layerGroup().addTo(map);
+    map.setView([25, 0], 2);   // empty white world until photos are loaded
   }
 
   function drawMap(pts, segs, year) {
@@ -272,7 +270,7 @@
     const year = Number($('year').value);
     const unit = $('unit').value;
     const k = unit === 'km' ? 1.609344 : 1;
-    const minHop = Math.max(0, Number($('minHop').value) || 0); // always entered in the chosen unit
+    const minHop = Math.max(0, Number($('minHop').value) || 0); // entered in the chosen unit
     const minHopMiles = minHop / k;
 
     const pts = points.filter(p => new Date(p.t).getUTCFullYear() === year);
@@ -299,16 +297,15 @@
     $('bars').innerHTML = byMonth.map((v, i) =>
       `<li><span>${MONTHS[i]}</span><span class="bar"><i style="width:${(v / max) * 100}%"></i></span><b>${Math.round(v * k).toLocaleString()}</b></li>`
     ).join('');
-    $('result').classList.remove('hidden');
     drawMap(pts, segs, year);
-    $('result').dataset.summary =
-      `${year}: about ${Math.round(total * k).toLocaleString()} ${unit} between ${pts.length} photo locations.`;
+    summary = `${year}: about ${Math.round(total * k).toLocaleString()} ${unit} between ${pts.length} photo locations.`;
   }
 
+  ensureMap();   // show the white map right away
   $('files').addEventListener('change', e => handleFiles(e.target.files));
   ['year', 'unit', 'minHop'].forEach(id => $(id).addEventListener('input', render));
   $('copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText($('result').dataset.summary); $('copy').textContent = 'Copied'; }
+    try { await navigator.clipboard.writeText(summary); $('copy').textContent = 'Copied'; }
     catch { $('copy').textContent = 'Copy failed'; }
     setTimeout(() => $('copy').textContent = 'Copy summary', 1500);
   });
