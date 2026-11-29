@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Photo Miles">
+<title>Photo Miles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  :root {
+    --bg: #eef2f5;
+    --surface: #ffffff;
+    --ink: #14232e;
+    --muted: #5d6f7c;
+    --line: #d3dce3;
+    --accent: #0b7a75;
+    --accent-ink: #ffffff;
+    --warn: #8a5a00;
+    --warn-bg: #fff4d9;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1a22;
+      --surface: #16252f;
+      --ink: #e6eef3;
+      --muted: #94a7b4;
+      --line: #27394557;
+      --accent: #3fc1b9;
+      --accent-ink: #062321;
+      --warn: #f1c46b;
+      --warn-bg: #2d2410;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.5; -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 28px 20px 56px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 24px; max-width: 60ch; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  .tip { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 12px 14px; font-size: 0.92rem; margin-bottom: 16px; }
+  .tip strong { font-weight: 600; }
+  label.pick {
+    display: block; text-align: center; padding: 22px 16px; border: 2px dashed var(--accent);
+    border-radius: 12px; color: var(--accent); font-weight: 600; cursor: pointer;
+  }
+  label.pick:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+  input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+  .field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 120px; }
+  .field span { font-size: 0.85rem; color: var(--muted); }
+  select, input[type=number] {
+    font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 8px; padding: 9px 10px; width: 100%;
+  }
+  select:focus-visible, input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  progress { width: 100%; height: 8px; accent-color: var(--accent); margin-top: 12px; }
+  .status { color: var(--muted); font-size: 0.9rem; margin: 10px 0 0; }
+  .total { font-size: clamp(3rem, 16vw, 5rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .unit { font-size: 1.1rem; color: var(--muted); font-weight: 500; margin-left: 6px; letter-spacing: 0; }
+  .facts { color: var(--muted); font-size: 0.92rem; margin-top: 10px; }
+  .bars { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .bars li { display: grid; grid-template-columns: 38px 1fr 76px; align-items: center; gap: 10px; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .bar { height: 10px; background: var(--bg); border-radius: 5px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
+  .bars b { text-align: right; font-weight: 500; }
+  button {
+    font: inherit; font-weight: 600; background: var(--accent); color: var(--accent-ink);
+    border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer; margin-top: 14px;
+  }
+  .map {
+    height: clamp(300px, 72vw, 420px); margin-top: 16px; border-radius: 12px;
+    overflow: hidden; border: 1px solid var(--line); background: #fff; isolation: isolate;
+  }
+  .leaflet-container { background: #fff; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+  .leaflet-touch .leaflet-bar {
+    border: 1px solid #d3dce3; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(20,35,46,.12);
+  }
+  .leaflet-touch .leaflet-bar a { width: 38px; height: 38px; line-height: 38px; background: #fff; color: #14232e; font-size: 20px; }
+  .leaflet-control-attribution { font-size: 10px; background: rgba(255,255,255,.85) !important; color: #5d6f7c; }
+  .leaflet-control-attribution a { color: #5d6f7c; }
+  .pan-btn {
+    margin: 0; padding: 0 14px; height: 38px; background: #fff; color: #14232e;
+    border: 1px solid #d3dce3; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+    box-shadow: 0 1px 4px rgba(20,35,46,.12);
+  }
+  .pan-btn.on { background: #0b7a75; color: #fff; border-color: #0b7a75; }
+  .hidden { display: none; }
+  footer { color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Photo Miles</h1>
+  <p class="sub">Pick your photos and this adds up the distance between where each one was taken. Everything runs on your device. Nothing is uploaded.</p>
+
+  <div class="tip">
+    <strong>On iPhone:</strong> in the photo picker, tap <strong>Options</strong> and turn on <strong>Location</strong>. If you skip this, iOS removes the GPS data and the page will find 0 located photos.
+  </div>
+
+  <div class="card">
+    <label class="pick" id="pickLabel">
+      Choose photos
+      <input type="file" id="files" accept="image/*" multiple>
+    </label>
+    <progress id="prog" class="hidden" value="0" max="1"></progress>
+    <p class="status" id="status">Tip: a year of photos can be slow. Pick one batch at a time, or select everything and wait.</p>
+  </div>
+
+  <div class="card hidden" id="settings">
+    <div class="row">
+      <label class="field"><span>Year</span><select id="year"></select></label>
+      <label class="field"><span>Ignore hops under</span><input type="number" id="minHop" value="0.5" min="0" step="0.1"></label>
+      <label class="field"><span>Unit</span>
+        <select id="unit"><option value="mi">Miles</option><option value="km">Kilometers</option></select>
+      </label>
+    </div>
+  </div>
+
+  <div class="card hidden" id="result">
+    <div><span class="total" id="total">0</span><span class="unit" id="unitLabel">miles</span></div>
+    <p class="facts" id="facts"></p>
+    <div id="map" class="map" role="img" aria-label="Map of your photo locations and the trips between them"></div>
+    <ul class="bars" id="bars"></ul>
+    <button id="copy" type="button">Copy summary</button>
+  </div>
+
+  <footer>This measures straight lines between photo locations, not the roads or flights between them. Treat it as an estimate.</footer>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let points = [];   // { t: ms, lat, lon }
+  let stats = { total: 0, located: 0, noGps: 0, noDate: 0, failed: 0 };
+
+  function haversineMiles(a, b) {
+    const R = 3958.8, rad = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+    const h = Math.sin(dLat / 2) ** 2 +
+      Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  async function readPhoto(file) {
+    try {
+      const d = await exifr.parse(file, { gps: true, exif: true, ifd0: false, ifd1: false, interop: false });
+      if (!d || typeof d.latitude !== 'number' || typeof d.longitude !== 'number') return { kind: 'noGps' };
+      const raw = d.DateTimeOriginal || d.CreateDate;
+      const t = raw instanceof Date ? raw.getTime() : Date.parse(raw);
+      if (!t || isNaN(t)) return { kind: 'noDate' };
+      return { kind: 'ok', t, lat: d.latitude, lon: d.longitude };
+    } catch (e) {
+      return { kind: 'failed' };
+    }
+  }
+
+  async function handleFiles(fileList) {
+    const files = Array.from(fileList);
+    if (!files.length) return;
+    points = [];
+    stats = { total: files.length, located: 0, noGps: 0, noDate: 0, failed: 0 };
+    $('prog').classList.remove('hidden');
+    $('prog').max = files.length; $('prog').value = 0;
+    $('settings').classList.add('hidden'); $('result').classList.add('hidden');
+
+    let next = 0, done = 0;
+    async function worker() {
+      while (next < files.length) {
+        const f = files[next++];
+        const r = await readPhoto(f);
+        if (r.kind === 'ok') { points.push({ t: r.t, lat: r.lat, lon: r.lon }); stats.located++; }
+        else stats[r.kind]++;
+        done++;
+        if (done % 10 === 0 || done === files.length) {
+          $('prog').value = done;
+          $('status').textContent = `Read ${done} of ${files.length} photos`;
+          await new Promise(r => setTimeout(r)); // let the UI repaint
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: 6 }, worker));
+
+    $('prog').classList.add('hidden');
+    if (!stats.located) {
+      $('status').textContent = `No location data found in ${files.length} photos. On iPhone, tap Options in the picker and turn on Location, then try again.`;
+      return;
+    }
+    $('status').textContent = `Read ${files.length} photos, ${stats.located} with a location and date.`;
+    points.sort((a, b) => a.t - b.t);
+    buildYearOptions();
+    $('settings').classList.remove('hidden');
+    render();
+  }
+
+  function buildYearOptions() {
+    const years = [...new Set(points.map(p => new Date(p.t).getUTCFullYear()))].sort((a, b) => b - a);
+    const sel = $('year');
+    sel.innerHTML = '';
+    years.forEach(y => sel.add(new Option(y, y)));
+    const thisYear = new Date().getFullYear();
+    sel.value = years.includes(thisYear) ? thisYear : years[0];
+  }
+
+  // ---- Map ----
+  const TEAL = '#0b7a75';
+  let map, layer, fitKey = '';
+
+  function ensureMap() {
+    if (map) return;
+    const mobile = L.Browser.mobile;
+    map = L.map('map', { zoomControl: false, dragging: !mobile, tap: false, preferCanvas: true, minZoom: 2, worldCopyJump: true });
+    map.attributionControl.setPrefix(false);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+      subdomains: 'abcd', maxZoom: 18, attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+    }).addTo(map);
+    L.control.zoom({ position: 'topright' }).addTo(map);
+    if (mobile) {
+      // One finger scrolls the page; tap "Pan map" to drag the map instead. Pinch always zooms.
+      const PanToggle = L.Control.extend({
+        onAdd(m) {
+          const b = L.DomUtil.create('button', 'pan-btn');
+          b.type = 'button'; b.textContent = 'Pan map';
+          L.DomEvent.disableClickPropagation(b);
+          b.addEventListener('click', () => {
+            const on = !m.dragging.enabled();
+            on ? m.dragging.enable() : m.dragging.disable();
+            b.textContent = on ? 'Lock map' : 'Pan map';
+            b.classList.toggle('on', on);
+          });
+          return b;
+        }
+      });
+      new PanToggle({ position: 'topleft' }).addTo(map);
+    }
+    layer = L.layerGroup().addTo(map);
+  }
+
+  function drawMap(pts, segs, year) {
+    ensureMap();
+    map.invalidateSize();
+    layer.clearLayers();
+    if (!pts.length) return;
+    if (segs.length) L.polyline(segs, { color: TEAL, weight: 2.5, opacity: 0.8, lineJoin: 'round' }).addTo(layer);
+    pts.forEach(p => L.circleMarker([p.lat, p.lon], {
+      radius: 3, stroke: false, fillColor: TEAL, fillOpacity: 0.55
+    }).addTo(layer));
+
+    const key = year + ':' + points.length;
+    if (key !== fitKey) {            // only re-zoom when the data or year changes, not on every setting tweak
+      fitKey = key;
+      const b = L.latLngBounds(pts.map(p => [p.lat, p.lon]));
+      if (b.getNorthEast().equals(b.getSouthWest())) map.setView(b.getCenter(), 12);
+      else map.fitBounds(b, { padding: [32, 32], maxZoom: 13 });
+    }
+  }
+
+  function render() {
+    const year = Number($('year').value);
+    const unit = $('unit').value;
+    const k = unit === 'km' ? 1.609344 : 1;
+    const minHop = Math.max(0, Number($('minHop').value) || 0); // always entered in the chosen unit
+    const minHopMiles = minHop / k;
+
+    const pts = points.filter(p => new Date(p.t).getUTCFullYear() === year);
+    const byMonth = new Array(12).fill(0);
+    let total = 0, hops = 0, far = { d: 0 };
+    const segs = [];
+    for (let i = 1; i < pts.length; i++) {
+      const d = haversineMiles(pts[i - 1], pts[i]);
+      if (d >= minHopMiles && d > 0) {
+        total += d; hops++;
+        segs.push([[pts[i - 1].lat, pts[i - 1].lon], [pts[i].lat, pts[i].lon]]);
+        byMonth[new Date(pts[i].t).getUTCMonth()] += d;
+        if (d > far.d) far = { d, from: pts[i - 1], to: pts[i] };
+      }
+    }
+
+    $('total').textContent = Math.round(total * k).toLocaleString();
+    $('unitLabel').textContent = unit === 'km' ? 'kilometers' : 'miles';
+    $('facts').textContent =
+      `${pts.length.toLocaleString()} located photos in ${year}, ${hops.toLocaleString()} trips counted.` +
+      (hops ? ` Longest single jump: ${Math.round(far.d * k).toLocaleString()} ${unit}.` : '');
+
+    const max = Math.max(...byMonth, 1);
+    $('bars').innerHTML = byMonth.map((v, i) =>
+      `<li><span>${MONTHS[i]}</span><span class="bar"><i style="width:${(v / max) * 100}%"></i></span><b>${Math.round(v * k).toLocaleString()}</b></li>`
+    ).join('');
+    $('result').classList.remove('hidden');
+    drawMap(pts, segs, year);
+    $('result').dataset.summary =
+      `${year}: about ${Math.round(total * k).toLocaleString()} ${unit} between ${pts.length} photo locations.`;
+  }
+
+  $('files').addEventListener('change', e => handleFiles(e.target.files));
+  ['year', 'unit', 'minHop'].forEach(id => $(id).addEventListener('input', render));
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('result').dataset.summary); $('copy').textContent = 'Copied'; }
+    catch { $('copy').textContent = 'Copy failed'; }
+    setTimeout(() => $('copy').textContent = 'Copy summary', 1500);
+  });
+})();
+</script>
+</body>
+</html>
